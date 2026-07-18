@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>省轻工阿亮AI - 广东省轻工业技师学院智能助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --primary-light: #e8f0fe;
+            --accent: #ff6d00;
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --text: #202124;
+            --text-secondary: #5f6368;
+            --border: #dadce0;
+            --success: #34a853;
+            --chat-user: #1a73e8;
+            --chat-ai: #ffffff;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: white;
+            padding: 0 20px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(26,115,232,0.3);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .navbar-logo {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .navbar-subtitle {
+            font-size: 12px;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* 主内容区 */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* 首页视图 */
+        .home-view {
+            display: block;
+        }
+
+        .chat-view {
+            display: none;
+        }
+
+        /* Hero 区域 */
+        .hero {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            border-radius: var(--radius);
+            padding: 40px 30px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .hero-emoji {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .hero-start-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 14px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .hero-start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        /* 快捷功能卡片 */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .quick-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .quick-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .quick-card-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .quick-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .quick-card-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* 内容网格 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* 校园热点 */
+        .news-section {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title .icon {
+            font-size: 20px;
+        }
+
+        .news-badge {
+            background: #fef3e0;
+            color: var(--accent);
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .news-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-item:hover {
+            padding-left: 8px;
+        }
+
+        .news-item-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .news-hot-tag {
+            background: #fce8e6;
+            color: #d93025;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .news-new-tag {
+            background: #e8f5e9;
+            color: #1b5e20;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .news-item-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 微信引导 */
+        .wechat-section {
+            background: linear-gradient(135deg, #07c160, #06ad56);
+            border-radius: var(--radius);
+            padding: 24px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wechat-section::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .wechat-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .wechat-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .wechat-desc {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .wechat-features {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .wechat-feature {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .wechat-btn {
+            background: white;
+            color: #07c160;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wechat-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 学校信息卡 */
+        .school-info {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .school-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .info-item {
+            background: var(--primary-light);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* 聊天视图 */
+        .chat-container {
+            height: calc(100vh - 92px);
+            display: flex;
+            flex-direction: column;
+            background: #e5ddd5;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8c8c8' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chat-back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .chat-header-info h3 {
+            font-size: 15px;
+        }
+
+        .chat-header-info p {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            display: flex;
+            gap: 8px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.ai .message-avatar {
+            background: white;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary);
+            color: white;
+            font-size: 13px;
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .message.ai .message-bubble {
+            background: white;
+            color: var(--text);
+            border-top-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message.user .message-bubble {
+            background: var(--primary);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .message.ai .message-time {
+            text-align: left;
+        }
+
+        /* 打字动画 */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* 快捷问题 */
+        .quick-questions {
+            padding: 8px 16px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .quick-q {
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .quick-q:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* 输入区域 */
+        .chat-input-area {
+            padding: 12px 16px;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-send-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .chat-send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 微信弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            position: absolute;
+            right: 16px;
+            top: 12px;
+            color: #999;
+        }
+
+        .modal-emoji {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-qr-placeholder {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 16px;
+            background: #f5f5f5;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-qr-placeholder .icon {
+            font-size: 40px;
+        }
+
+        .modal-qr-placeholder .text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .modal-wechat-id {
+            background: #f0faf1;
+            border: 1px solid #c8e6c9;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .modal-wechat-id label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .modal-wechat-id .id-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #07c160;
+            letter-spacing: 1px;
+        }
+
+        .modal-copy-btn {
+            background: #07c160;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-copy-btn:hover {
+            background: #06ad56;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 30px 20px;
+            }
+
+            .hero h1 {
+                font-size: 22px;
+            }
+
+            .hero-emoji {
+                font-size: 48px;
+            }
+
+            .school-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar-subtitle {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-btn span {
+                display: none;
+            }
+        }
+
+        /* 欢迎消息特殊样式 */
+        .welcome-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-message .emoji {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-message h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-message p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 滚动条 */
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        /* 引导微信的内联消息 */
+        .wechat-inline-tip {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 1px solid #a5d6a7;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 8px;
+        }
+
+        .wechat-inline-tip .tip-title {
+            font-weight: 700;
+            color: #2e7d32;
+            font-size: 13px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .wechat-inline-tip .tip-text {
+            font-size: 12px;
+            color: #388e3c;
+            line-height: 1.5;
+        }
+
+        .wechat-inline-tip .tip-btn {
+            display: inline-block;
+            margin-top: 6px;
+            background: #07c160;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* 闪烁动画 */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="navbar-logo">🤖</div>
+            <div>
+                <div>省轻工阿亮AI</div>
+                <div class="navbar-subtitle">广东省轻工业技师学院智能助手</div>
+            </div>
+        </div>
+        <div class="navbar-actions">
+            <button class="nav-btn active" onclick="showHome()">
+                <span>🏠</span> <span>首页</span>
+            </button>
+            <button class="nav-btn" onclick="showChat()">
+                <span>💬</span> <span>聊天</span>
+            </button>
+            <button class="nav-btn" onclick="showWechatModal()">
+                <span>📱</span> <span>校园墙</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 首页视图 -->
+    <div class="main-container home-view" id="homeView">
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-emoji">🎓🤖</div>
+            <h1>省轻工阿亮AI</h1>
+            <p>你好呀！我是阿亮，广东省轻工业技师学院的AI智能助手<br>
+            有任何关于学校的问题都可以问我，还能陪你聊天解闷～<br>
+            记得添加校园墙微信，获取最新校园资讯！</p>
+            <button class="hero-start-btn" onclick="showChat()">💬 开始和阿亮聊天</button>
+        </div>
+
+        <!-- 快捷功能 -->
+        <div class="quick-actions">
+            <div class="quick-card" onclick="askQuestion('省轻工有哪些专业？')">
+                <div class="quick-card-icon">📚</div>
+                <div class="quick-card-title">专业查询</div>
+                <div class="quick-card-desc">了解学校专业设置</div>
+            </div>
+            <div class="quick-card" onclick="askQuestion('学校有哪些校区？地址在哪？')">
+                <div class="quick-card-icon">📍</div>
+                <div class="quick-card-title">校区地址</div>
+                <div class="quick-card-desc">三大校区位置</div>
+            </div>
+            <div class="quick-card" onclick="askQuestion('省轻工的宿舍怎么样？')">
+                <div class="quick-card-icon">🏠</div>
+                <div class="quick-card-title">校园生活</div>
+                <div class="quick-card-desc">宿舍食堂环境</div>
+            </div>
+            <div class="quick-card" onclick="showWechatModal()">
+                <div class="quick-card-icon">📱</div>
+                <div class="quick-card-title">校园墙微信</div>
+                <div class="quick-card-desc">添加获取资讯</div>
+            </div>
+        </div>
+
+        <!-- 内容网格 -->
+        <div class="content-grid">
+            <!-- 校园热点 -->
+            <div class="news-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="icon">🔥</span> 校园热点
+                    </div>
+                    <span class="news-badge">实时更新</span>
+                </div>
+                <div class="news-item" onclick="askQuestion('2026年招生指南是什么？')">
+                    <div class="news-item-title">
+                        2026年广东省轻工业技师学院招生指南发布
+                        <span class="news-hot-tag">热</span>
+                    </div>
+                    <div class="news-item-date">2026-06-09</div>
+                </div>
+                <div class="news-item" onclick="askQuestion('省轻工世界技能大赛情况如何？')">
+                    <div class="news-item-title">
+                        省轻工学子出战第48届世界技能大赛
+                        <span class="news-hot-tag">热</span>
+                    </div>
+                    <div class="news-item-date">2026-06-05</div>
+                </div>
+                <div class="news-item" onclick="askQuestion('广东制造职业技术学院是什么？')">
+                    <div class="news-item-title">
+                        广东新增1所高职：广东制造职业技术学院获批设立
+                        <span class="news-new-tag">新</span>
+                    </div>
+                    <div class="news-item-date">2026-05-27</div>
+                </div>
+                <div class="news-item" onclick="askQuestion('省轻工高技能人才招聘活动')">
+                    <div class="news-item-title">
+                        "百万英才汇南粤"高技能人才专题招聘活动举办
+                    </div>
+                    <div class="news-item-date">2026-05-24</div>
+                </div>
+                <div class="news-item" onclick="askQuestion('省轻工微专业是什么？')">
+                    <div class="news-item-title">
+                        "微专业"实训前置，毕业生"无缝上岗"
+                        <span class="news-new-tag">新</span>
+                    </div>
+                    <div class="news-item-date">2026-05-20</div>
+                </div>
+            </div>
+
+            <!-- 右侧：微信 + 学校信息 -->
+            <div>
+                <!-- 微信引导 -->
+                <div class="wechat-section" style="margin-bottom: 16px;">
+                    <div class="wechat-icon">📱</div>
+                    <div class="wechat-title">添加省轻工校园墙微信</div>
+                    <div class="wechat-desc">
+                        第一时间获取校园资讯、失物招领、二手交易、
+                        表白墙、活动通知等精彩内容！
+                    </div>
+                    <div class="wechat-features">
+                        <span class="wechat-feature">📢 校园资讯</span>
+                        <span class="wechat-feature">🔍 失物招领</span>
+                        <span class="wechat-feature">💰 二手交易</span>
+                        <span class="wechat-feature">❤️ 表白墙</span>
+                    </div>
+                    <button class="wechat-btn" onclick="showWechatModal()">
+                        📲 立即添加校园墙
+                    </button>
+                </div>
+
+                <!-- 学校信息 -->
+                <div class="school-info">
+                    <div class="section-title" style="margin-bottom: 12px;">
+                        <span class="icon">🏫</span> 学校概况
+                    </div>
+                    <div class="school-info-grid">
+                        <div class="info-item">
+                            <div class="info-label">建校时间</div>
+                            <div class="info-value">1974年</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">学校性质</div>
+                            <div class="info-value">公办技师学院</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">占地面积</div>
+                            <div class="info-value">1343亩</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">专业数量</div>
+                            <div class="info-value">50+个</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">校区数量</div>
+                            <div class="info-value">3个校区</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">学校校训</div>
+                            <div class="info-value">厚德立身 学技自强</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>🎓 省轻工阿亮AI — 广东省轻工业技师学院智能助手</p>
+            <p>本站完全免费 | 学校官网：<a href="http://www.qggj.com" target="_blank">www.qggj.com</a></p>
+        </div>
+    </div>
+
+    <!-- 聊天视图 -->
+    <div class="chat-view" id="chatView">
+        <div class="chat-container">
+            <div class="chat-header">
+                <button class="chat-back-btn" onclick="showHome()">←</button>
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-header-info">
+                    <h3>省轻工阿亮AI</h3>
+                    <p>在线 · 随时为你解答</p>
+                </div>
+                <button class="nav-btn" onclick="showWechatModal()" style="margin-left:auto; background:rgba(255,255,255,0.15); font-size:12px;">
+                    📱 校园墙
+                </button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- 欢迎消息 -->
+                <div class="welcome-message">
+                    <div class="emoji">👋</div>
+                    <h3>嗨！我是阿亮～</h3>
+                    <p>广东省轻工业技师学院AI智能助手<br>
+                    你可以问我关于学校的任何问题，<br>
+                    或者只是找我聊聊天～</p>
+                </div>
+            </div>
+            <div class="quick-questions" id="quickQuestions">
+                <button class="quick-q" onclick="askQuestion('省轻工有哪些专业？')">📚 专业有哪些</button>
+                <button class="quick-q" onclick="askQuestion('学校地址在哪里？')">📍 学校地址</button>
+                <button class="quick-q" onclick="askQuestion('宿舍条件怎么样？')">🏠 宿舍条件</button>
+                <button class="quick-q" onclick="askQuestion('学校食堂怎么样？')">🍚 食堂情况</button>
+                <button class="quick-q" onclick="askQuestion('怎么报名省轻工？')">📝 如何报名</button>
+                <button class="quick-q" onclick="askQuestion('学校周边有什么好玩的？')">🎯 周边玩乐</button>
+                <button class="quick-q" onclick="showWechatModal()">📱 添加校园墙</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="输入你的问题，和阿亮聊天..." 
+                       onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 微信弹窗 -->
+    <div class="modal-overlay" id="wechatModal">
+        <div class="modal" style="position:relative;">
+            <button class="modal-close" onclick="hideWechatModal()">✕</button>
+            <div class="modal-emoji">📱</div>
+            <h3>添加省轻工校园墙微信</h3>
+            <p>长按或扫描下方二维码添加校园墙微信<br>获取最新校园资讯、失物招领、表白墙等</p>
+            <div class="modal-qr-placeholder">
+                <div class="icon">📷</div>
+                <div class="text">校园墙微信二维码</div>
+                <div class="text" style="font-size:11px; color:#999;">（请替换为实际二维码图片）</div>
+            </div>
+            <div class="modal-wechat-id">
+                <label>微信号</label>
+                <div class="id-text" id="wechatIdText">待配置</div>
+            </div>
+            <button class="modal-copy-btn" onclick="copyWechatId()">📋 复制微信号</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 知识库 ====================
+        const knowledgeBase = {
+            // 学校基本信息
+            "学校介绍": `广东省轻工业技师学院（简称"省轻工"）创建于1974年，是广东省人力资源和社会保障厅直属管理的公办国家级技师学院！🎓
+
+🏫 **学校亮点：**
+• 人社部和广东省政府共建的技工教育示范基地
+• 国家级高技能人才培养示范基地
+• 国家中等职业教育改革示范校
+• 广东省高水平技师学院创建单位
+• 世界技能大赛商品展示技术、美容项目中国集训基地
+• 省级创新创业孵化基地、粤菜师傅培训基地、南粤家政培训基地
+
+📐 **学校规模：**
+• 校园占地面积1343亩
+• 建筑面积45.89万平方米
+• 3个校区：赤岗校区、新港校区、增城校区
+• 13个二级学院，50+个常设专业
+• 高级职称教师254人，含国务院特殊津贴专家
+
+校训：**厚德立身、学技自强** 💪`,
+
+            "专业介绍": `省轻工开设了13个二级学院、50多个常设专业，涵盖中技、高技及技师层次教育！📚
+
+🔧 **主要专业方向：**
+• **机电技术** — 学校金牌专业🏆
+• **经贸管理** — 拥抱数字经济，成就未来商贸精英
+• **信息技术** — 计算机、软件开发等
+• **艺术设计** — 创意设计相关
+• **美容美发** — 世界技能大赛集训基地级别！
+• **烹饪粤菜** — 省级粤菜师傅培训基地
+• **汽车技术** — 新能源汽车方向
+• **建筑工程** — 建筑施工与设计
+• **化工技术** — 化学检验等方向
+• **轻工技术** — 食品、轻化工等
+
+层次涵盖中技、高技及技师三个级别，选择超多！
+
+💡 想了解某个具体专业？直接问我吧！`,
+
+            "校区地址": `省轻工有3个校区，都在广州！📍
+
+1️⃣ **赤岗校区**
+📍 广州市海珠区石榴岗路七星岗一号之八
+🚇 靠近地铁8号线，交通方便
+
+2️⃣ **新港校区**
+📍 广州市海珠区新港西路160号
+🚇 靠近地铁8号线新港东站，旁边就是琶洲
+
+3️⃣ **增城校区**（主校区/最大）
+📍 广州市增城区石滩镇鹤泽路5号
+🌿 环境优美，面积最大，设施最新
+
+三个校区各有特色，增城校区是最新最大的！校园环境超赞～🌳`,
+
+            "宿舍条件": `省轻工的宿舍条件在技工院校中算是不错的！🏠
+
+🛏️ **宿舍概况：**
+• 一般为6-8人间
+• 配有空调（广州的夏天必须有！）❄️
+• 独立卫生间和阳台
+• 有热水供应
+• 有WiFi覆盖
+
+💡 **小贴士：**
+• 增城校区的宿舍相对较新
+• 宿舍一般按专业和班级分配
+• 记得自带生活用品和床上用品
+
+具体以入学时分配为准哦！还有什么想了解的？`,
+
+            "食堂美食": `来聊聊吃的！省轻工的食堂还是不错的～🍚
+
+🍴 **食堂情况：**
+• 每个校区都有食堂
+• 菜品种类丰富，粤菜为主
+• 价格实惠，一餐大概8-15元
+• 有小炒、盖饭、粉面等选择
+
+🍜 **特色推荐：**
+• 广式早茶点心（肠粉、叉烧包等）
+• 煲仔饭（广东特色！）
+• 烧腊饭
+• 各种糖水甜品
+
+📍 校园周边也有不少小吃店和外卖选择，增城校区周边美食也在发展中～
+
+对了！添加校园墙微信可以看到同学们的美食推荐哦！📱`,
+
+            "如何报名": `想报名省轻工？这里给你整理好了！📝
+
+📋 **报名方式：**
+
+1️⃣ **中考志愿填报**
+• 在中考志愿中填报广东省轻工业技师学院
+• 学校代码以当年招生简章为准
+
+2️⃣ **自主招生**
+• 中考成绩原则上达到当地总分40%以上
+• 参加学校自主招生报名
+• 面试后择优录取
+
+3️⃣ **直接报名**
+• 可到学校招生办现场报名
+• 或通过学校官网在线报名
+
+📅 **2026年招生已开始！**
+
+🔗 官网：www.qggj.com
+📞 建议拨打学校招生办电话咨询最新政策
+
+💡 想了解更多细节？随时问我！`,
+
+            "周边玩乐": `学校周边有什么好玩的？看这里！🎯
+
+📍 **赤岗/新港校区（海珠区）：**
+• 琶洲会展中心 — 经常有展览
+• 广州塔（小蛮腰）— 就在附近！🌃
+• 海珠湿地公园 — 散步好去处🌳
+• 珠江夜游 — 晚上超美
+• 丽影广场 — 逛街购物
+
+📍 **增城校区：**
+• 白水寨 — 周末徒步好地方⛰️
+• 增江画廊 — 沿江风景超美
+• 1978文化创意园 — 拍照打卡📸
+• 增城广场 — 逛街休闲
+
+🎢 **广州必去：**
+• 北京路、上下九 — 逛街
+• 长隆欢乐世界 — 周末游玩
+• 太古汇、天河城 — 购物天堂
+
+广州可是美食之都+玩乐之都，不会无聊的！😄`,
+
+            "学费收费": `省轻工是公办学校，学费很亲民！💰
+
+💵 **收费情况：**
+• 公办技师学院，学费相对较低
+• 符合条件的学生可享受国家免学费政策
+• 农村户口、城市家庭经济困难学生可免学费
+• 还有国家助学金可申请
+
+📋 **具体收费标准：**
+• 详见学校收费公示
+• 2026年7月最新收费公示已发布
+
+💡 建议关注学校官网或拨打招生办电话了解最新收费标准！
+
+经济方面不用太担心，公办学校+各种补贴政策，负担不大的！`,
+
+            "校园活动": `省轻工的校园生活可丰富了！🎉
+
+🎭 **社团活动：**
+• 各种学生社团（文艺、体育、技术类等）
+• 社团招新活动（百团大战）
+
+🏆 **竞赛机会：**
+• 世界技能大赛 — 学校是集训基地！
+• 各类职业技能竞赛
+• 创新创业大赛
+
+🎊 **校园活动：**
+• 迎新晚会
+• 校运会
+• 技能节
+• 文化艺术节
+• 各类讲座和分享会
+
+🏠 **生活设施：**
+• 图书馆
+• 运动场/体育馆
+• 创业孵化基地
+
+添加校园墙微信，活动第一时间知道！📱`
+        };
+
+        // ==================== AI 对话逻辑 ====================
+        function getAIResponse(userMessage) {
+            const msg = userMessage.toLowerCase();
+            
+            // 学校介绍相关
+            if (msg.includes('介绍') || msg.includes('省轻工') && (msg.includes('什么') || msg.includes('怎样') || msg.includes('怎么样')) || 
+                msg.includes('学校') && (msg.includes('简介') || msg.includes('概况') || msg.includes('什么样') || msg.includes('了解'))) {
+                return knowledgeBase["学校介绍"];
+            }
+            
+            // 专业相关
+            if (msg.includes('专业') || msg.includes('学什么') || msg.includes('课程') || msg.includes('二级学院')) {
+                return knowledgeBase["专业介绍"];
+            }
+            
+            // 校区地址
+            if (msg.includes('地址') || msg.includes('在哪') || msg.includes('校区') || msg.includes('怎么去') || msg.includes('交通') || msg.includes('位置')) {
+                return knowledgeBase["校区地址"];
+            }
+            
+            // 宿舍
+            if (msg.includes('宿舍') || msg.includes('住宿') || msg.includes('住') && msg.includes('哪') || msg.includes('寝室')) {
+                return knowledgeBase["宿舍条件"];
+            }
+            
+            // 食堂
+            if (msg.includes('食堂') || msg.includes('吃') || msg.includes('饭') || msg.includes('美食') || msg.includes('餐')) {
+                return knowledgeBase["食堂美食"];
+            }
+            
+            // 报名
+            if (msg.includes('报名') || msg.includes('招生') || msg.includes('录取') || msg.includes('入学') || msg.includes('怎么进') || msg.includes('怎么上')) {
+                return knowledgeBase["如何报名"];
+            }
+            
+            // 周边玩乐
+            if (msg.includes('周边') || msg.includes('好玩') || msg.includes('玩') || msg.includes('逛') || msg.includes('景点') || msg.includes('旅游')) {
+                return knowledgeBase["周边玩乐"];
+            }
+            
+            // 学费
+            if (msg.includes('学费') || msg.includes('收费') || msg.includes('多少钱') || msg.includes('费用') || msg.includes('贵不贵')) {
+                return knowledgeBase["学费收费"];
+            }
+            
+            // 校园活动
+            if (msg.includes('活动') || msg.includes('社团') || msg.includes('竞赛') || msg.includes('比赛') || msg.includes('技能大赛') || msg.includes('世界技能')) {
+                return knowledgeBase["校园活动"];
+            }
+            
+            // 招生指南
+            if (msg.includes('招生指南') || msg.includes('2026') && msg.includes('招生')) {
+                return `📝 **2026年广东省轻工业技师学院招生指南**
+
+2026年招生指南已经发布啦！主要信息：
+
+🎯 **招生对象：** 初中毕业生
+📋 **招生层次：** 中技、高技、技师
+📅 **报名时间：** 已开始接受报名
+📐 **招生专业：** 13个二级学院50+专业
+
+🔗 详细招生信息请查看：
+• 学校官网：www.qggj.com
+• 或关注学校公众号获取最新招生资讯
+
+💡 建议尽早报名，热门专业名额有限！
+📞 也可拨打招生办电话咨询
+
+想了解具体某个专业？直接告诉我就好！`;
+            }
+            
+            // 世界技能大赛
+            if (msg.includes('世界技能大赛') || msg.includes('技能大赛') && msg.includes('集训')) {
+                return `🏆 **省轻工×世界技能大赛**
+
+省轻工是世界技能大赛的重要基地！
+
+🎯 **集训基地：**
+• 商品展示技术项目中国集训基地
+• 美容项目中国集训基地
+
+📰 **最新动态：**
+• 第48届世界技能大赛正在备赛中
+• 学校竞赛班学生正在紧张训练
+• 美甲模块考察丙烯彩绘美甲和法式美甲
+
+💪 省轻工的技能竞赛实力超强，在全省技工院校中名列前茅！
+
+添加校园墙微信，第一时间获取竞赛最新消息！📱`;
+            }
+            
+            // 广东制造职业技术学院
+            if (msg.includes('广东制造') || msg.includes('职业技术学院') || msg.includes('高职')) {
+                return `📰 **广东新增1所高职！**
+
+广东制造职业技术学院已获批设立！🎓
+
+这所新高职与省轻工有一定关联，是目前广东中职学校发展的新趋势。
+
+💡 省轻工本身就是技师学院（技工教育最高层次），而且还在创建广东省高水平技师学院！
+
+不管怎样，省轻工的实力和口碑在广东技工院校中都是数一数二的！💪
+
+想了解更多学校信息？随时问我～`;
+            }
+            
+            // 微信/校园墙
+            if (msg.includes('微信') || msg.includes('校园墙') || msg.includes('公众号') || msg.includes('加群')) {
+                return `📱 **添加省轻工校园墙微信！**
+
+校园墙是省轻工同学们的信息枢纽！
+
+🔥 **校园墙有什么：**
+• 📢 校园资讯 — 第一时间获取学校通知
+• 🔍 失物招领 — 丢了东西找回来
+• 💰 二手交易 — 买卖闲置物品
+• ❤️ 表白墙 — 勇敢说出心里话
+• 🎉 活动通知 — 不再错过精彩活动
+• 🍚 美食推荐 — 学长学姐的经验
+
+👉 点击下方按钮添加校园墙微信！
+
+添加后记得备注"省轻工+专业"，方便通过哦～`;
+            }
+            
+            // 问候
+            if (msg.includes('你好') || msg.includes('嗨') || msg.includes('hi') || msg.includes('hello') || msg.includes('哈喽') || msg.includes('嘿')) {
+                return `嗨！你好呀～👋 我是阿亮，省轻工的AI助手！
+
+有什么我可以帮你的吗？你可以问我：
+📚 学校专业有哪些
+📍 学校地址在哪
+🏠 宿舍条件怎么样
+🍚 食堂好不好吃
+📝 怎么报名
+📱 怎么加校园墙微信
+
+或者就是跟我聊聊天也行呀～😄`;
+            }
+            
+            // 感谢
+            if (msg.includes('谢谢') || msg.includes('感谢') || msg.includes('多谢') || msg.includes('thanks') || msg.includes('3q')) {
+                return `不客气呀！😊 有什么问题随时来找我～
+
+对了！别忘了添加省轻工校园墙微信📱，获取最新校园资讯哦！
+
+我24小时在线，随时等你来聊～ 💪`;
+            }
+            
+            // 无聊/聊天
+            if (msg.includes('无聊') || msg.includes('聊天') || msg.includes('陪我') || msg.includes('聊会') || msg.includes('说话')) {
+                return `哈哈，无聊了呀～那我来陪你聊！😄
+
+说说看，你是省轻工的在校生还是准备来读书的新生呢？
+
+🏫 在校生的话：
+• 添加校园墙微信，看看有什么新鲜事📱
+• 可以逛逛学校周边（广州好玩的可多了！）
+• 参加社团活动，认识新朋友
+
+📝 新生的话：
+• 我可以给你介绍学校专业
+• 告诉你宿舍食堂的情况
+• 报名流程也能帮你了解
+
+想聊什么尽管说～我随时在！😊`;
+            }
+            
+            // 是新生
+            if (msg.includes('新生') || msg.includes('准备去') || msg.includes('想去') || msg.includes('刚录取')) {
+                return `欢迎欢迎！🎉 准备来省轻工啦？太棒了！
+
+作为新生，你最关心的可能这些：
+
+1️⃣ 📚 **专业选择** — 50多个专业可选
+2️⃣ 🏠 **宿舍条件** — 有空调有WiFi
+3️⃣ 🍚 **食堂美食** — 粤菜为主，品种丰富
+4️⃣ 📍 **校区位置** — 三个校区都在广州
+5️⃣ 📱 **校园墙微信** — 必加！获取最新资讯
+
+💡 新生建议：
+• 提前添加校园墙微信，认识同班同学
+• 准备好生活用品（床上用品自带）
+• 来校路线提前规划好
+
+想深入了解哪个方面？直接问我！😊`;
+            }
+            
+            // 在校生
+            if (msg.includes('在校') || msg.includes('在读') || msg.includes('已经是') || msg.includes('在读生')) {
+                return `哈哈，是校友呀！👋 那你肯定对学校已经不陌生了～
+
+不过这些你可能还不知道：
+• 📱 校园墙微信添加了吗？超多同学在上面
+• 🏆 学校是世界技能大赛集训基地，有机会参加竞赛
+• 💡 有创新创业孵化基地，有想法可以试试
+• 📚 粤菜师傅培训基地，烹饪专业的同学有福了
+
+还有什么想了解的？或者就想聊聊天也行～😄`;
+            }
+            
+            // 考试
+            if (msg.includes('考试') || msg.includes('中考') || msg.includes('分数') || msg.includes('成绩')) {
+                return `关于成绩和录取，给你一些参考！📊
+
+📝 **录取要求：**
+• 中考志愿填报：按各地区录取分数线
+• 自主招生：中考成绩原则上达当地总分40%以上
+• 面试后择优录取
+
+💡 **小建议：**
+• 尽早报名，热门专业竞争较大
+• 如果成绩不太理想，也不要灰心，可以咨询自主招生
+• 学校有多种层次（中技/高技/技师），选择适合自己的
+
+📞 具体分数线建议拨打学校招生办咨询，每年可能有变化
+
+有其他问题吗？我继续帮你！😊`;
+            }
+            
+            // 校训
+            if (msg.includes('校训') || msg.includes('校歌') || msg.includes('校风')) {
+                return `🏫 **省轻工校训**
+
+**「厚德立身、学技自强」**
+
+这八个字的意思是：
+• 厚德立身 — 品德为先，以德立人
+• 学技自强 — 学好技能，自强不息
+
+作为技师学院，学校非常重视技能培养和品德教育的结合！
+
+省轻工从1974年建校至今，已经培养了大批优秀技能人才！💪`;
+            }
+            
+            // 毕业就业
+            if (msg.includes('就业') || msg.includes('毕业') || msg.includes('工作') || msg.includes('招聘')) {
+                return `💼 **省轻工毕业就业情况**
+
+省轻工毕业生就业率一直很不错的！
+
+🎯 **就业优势：**
+• 技师学院毕业=高级技能人才
+• 学校有校企合作，推荐就业
+• "微专业"实训前置，毕业无缝上岗
+• 广州就业机会多，薪资水平高
+
+📰 **最新动态：**
+• "百万英才汇南粤"高技能人才专题招聘活动
+• 学校定期举办校园招聘会
+• 校企合作企业众多
+
+💡 技师学院毕业生在广东很吃香，特别是制造业、服务业等领域！
+
+添加校园墙微信📱，获取最新招聘信息！`;
+            }
+
+            // 免费相关
+            if (msg.includes('免费') || msg.includes('收费') && msg.includes('这个')) {
+                return `💰 **放心，阿亮AI完全免费！**
+
+本站是公益性质的，所有功能完全免费使用！🎉
+
+• ✅ AI聊天 — 免费
+• ✅ 问题解答 — 免费  
+• ✅ 校园资讯 — 免费
+• ✅ 校园墙微信推荐 — 免费
+
+我的目标就是帮助省轻工的同学们！😊
+
+💡 记得添加校园墙微信，获取更多校园信息哦～📱`;
+            }
+
+            // 默认回复
+            const defaultReplies = [
+                `嗯嗯，这个问题我还不太确定呢～🤔\n\n不过你可以试试问我：\n• 学校专业有哪些\n• 校区地址在哪\n• 宿舍食堂怎么样\n• 怎么报名\n• 校园墙微信怎么加\n\n或者换个方式问我也行！😊`,
+                `这个问题阿亮还在学习中～📚\n\n目前我最擅长的是关于省轻工的各种问题：\n• 📚 专业介绍\n• 📍 校区地址\n• 🏠 宿舍条件\n• 🍚 食堂美食\n• 📝 报名方式\n• 📱 校园墙微信\n\n试试这些话题吧！`,
+                `好问题！不过这个我得再研究研究～😄\n\n💡 你也可以添加省轻工校园墙微信📱，\n上面有超多同学可以帮你解答！\n\n我目前对学校相关的问题最在行，\n试试问我关于省轻工的事情吧！`,
+                `嗯～让我想想...🤔\n\n这个可能超出了我的知识范围，\n不过关于省轻工的事情我可是很了解的！\n\n试试问我：\n• 学校怎么样？\n• 有哪些专业？\n• 宿舍条件如何？\n\n或者直接添加校园墙微信📱问同学们！`
+            ];
+            
+            return defaultReplies[Math.floor(Math.random() * defaultReplies.length)];
+        }
+
+        // ==================== 界面控制 ====================
+        let currentView = 'home';
+        let messageCount = 0;
+
+        function showHome() {
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('chatView').style.display = 'none';
+            currentView = 'home';
+            updateNavBtns('home');
+        }
+
+        function showChat() {
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('chatView').style.display = 'block';
+            currentView = 'chat';
+            updateNavBtns('chat');
+            document.getElementById('chatInput').focus();
+        }
+
+        function updateNavBtns(active) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            if (active === 'home') {
+                document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            } else if (active === 'chat') {
+                document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            }
+        }
+
+        function askQuestion(question) {
+            showChat();
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        // ==================== 消息发送 ====================
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage(message, 'user');
+            input.value = '';
+
+            // 禁用发送按钮
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            // 显示打字动画
+            showTyping();
+
+            // 模拟AI回复延迟
+            const delay = 800 + Math.random() * 1200;
+            setTimeout(() => {
+                hideTyping();
+                const response = getAIResponse(message);
+                addMessage(response, 'ai');
+                sendBtn.disabled = false;
+
+                // 每3-4条消息引导添加微信
+                messageCount++;
+                if (messageCount % 4 === 0 && messageCount > 0) {
+                    setTimeout(() => {
+                        addWechatTip();
+                    }, 500);
+                }
+            }, delay);
+        }
+
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = sender === 'ai' ? '🤖' : '👤';
+            
+            // 格式化文本（支持简单的markdown加粗）
+            let formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div>
+                    <div class="message-bubble">${formattedText}</div>
+                    <div class="message-time">${timeStr}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addWechatTip() {
+            const chatMessages = document.getElementById('chatMessages');
+            const tipDiv = document.createElement('div');
+            tipDiv.style.alignSelf = 'center';
+            tipDiv.style.maxWidth = '85%';
+            tipDiv.innerHTML = `
+                <div class="wechat-inline-tip">
+                    <div class="tip-title">📱 小提示</div>
+                    <div class="tip-text">添加省轻工校园墙微信，获取更多校园资讯、失物招领、表白墙等精彩内容！</div>
+                    <button class="tip-btn" onclick="showWechatModal()">👉 立即添加</button>
+                </div>
+            `;
+            chatMessages.appendChild(tipDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-bubble">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        // ==================== 微信弹窗 ====================
+        function showWechatModal() {
+            document.getElementById('wechatModal').classList.add('active');
+        }
+
+        function hideWechatModal() {
+            document.getElementById('wechatModal').classList.remove('active');
+        }
+
+        function copyWechatId() {
+            const wechatId = document.getElementById('wechatIdText').textContent;
+            navigator.clipboard.writeText(wechatId).then(() => {
+                const btn = document.querySelector('.modal-copy-btn');
+                btn.textContent = '✅ 已复制！';
+                setTimeout(() => {
+                    btn.textContent = '📋 复制微信号';
+                }, 2000);
+            }).catch(() => {
+                // fallback
+                const textArea = document.createElement('textarea');
+                textArea.value = wechatId;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                const btn = document.querySelector('.modal-copy-btn');
+                btn.textContent = '✅ 已复制！';
+                setTimeout(() => {
+                    btn.textContent = '📋 复制微信号';
+                }, 2000);
+            });
+        }
+
+        // 点击遮罩关闭弹窗
+        document.getElementById('wechatModal').addEventListener('click', function(e) {
+            if (e.target === this) hideWechatModal();
+        });
+
+        // ==================== 初始化 ====================
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideWechatModal();
+            }
+        });
+
+        console.log('🎓 省轻工阿亮AI — 广东省轻工业技师学院智能助手');
+        console.log('📱 完全免费 |Powered by AI');
+    </script>
+</body>
+</html>
